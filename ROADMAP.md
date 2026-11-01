@@ -70,6 +70,30 @@ Features
 - Switch, number and select without a source entity (optimistic state)
 - A condition for binary sensors without writing a template (e.g. above 50)
 - Apply the suggestions of a source (unit, classes) to several entities at once
+- Aggregation over extra sources chosen in the form, without a template: mean, sum, min, max,
+  any on, all on
+- Hysteresis for binary sensors (on above 50, off below 45), debounce, moving average
+- Keep the last valid value while the source is `unavailable` or `unknown`, with an attribute
+  that marks it as stale
+- Time based sensors: time since the last change, counters ("times on today"), run time
+- Several actions per command, run in sequence (e.g. `switch.turn_on`, then `number.set_value`)
+- `entity_category` per virtual entity (diagnostic / config), so that secondary values do not
+  crowd the device page
+- More platforms: event, update, image / camera (pass a picture through), device tracker
+
+Device
+- More device data: firmware and hardware version, serial number, configuration URL. The area
+  stays a setting of the system and is not assigned by the integration.
+- Export and import a device as a template (YAML / JSON in the form), to share e.g. "heat pump
+  brand X" built from several entities
+- Start a virtual device from an existing real device: take all its entities as a starting point,
+  then rename and reshape them (the next step after building a device from several entities)
+
+Operation
+- A health sensor per device ("all sources ok" / "2 missing"), in addition to the repair issues
+- Count template and source errors, and show the count in diagnostics
+- Anonymised diagnostics and system health (source entity IDs hidden), for bug reports
+- Examples for automations and blueprints that use the command event
 
 Usability
 - Fewer forms per entity: for simple types (binary sensor, button) merge the basics and details
