@@ -111,11 +111,11 @@ def test_curly_braces_are_escaped_for_the_ui() -> None:
     """The UI formats texts as ICU messages: a literal brace must be written as '{' or '}'.
 
     Only the placeholders the flows fill in ({attribute}, {error}, {device}, {entity},
-    {source}, {preview}) are left as they are.
+    {entities}, {source}, {preview}) are left as they are.
     """
     for text in _texts(STRINGS):
         unescaped = re.sub(
-            r"'[{}]+'|\{(?:attribute|error|device|entity|source|preview)\}",
+            r"'[{}]+'|\{(?:attribute|error|device|entity|entities|source|preview)\}",
             "",
             text,
         )

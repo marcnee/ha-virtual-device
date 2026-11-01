@@ -20,7 +20,7 @@
       "step": {
         "init": {
           "title": "Manage virtual device",
-          "description": "The device is only saved with **Save and finish**.",
+          "description": "{entities}\n\nThe device is only saved with **Save and finish**.",
           "menu_options": {
             "add_from_source": "Add entity from a source (suggests settings)",
             "add_entity": "Add entity manually",

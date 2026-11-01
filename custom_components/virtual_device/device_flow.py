@@ -51,6 +51,7 @@ from .flow_forms import (
 from .flow_validation import validate_details, validate_source
 from .forwarding import forwarding_actions
 from .source_defaults import defaults_from_source
+from .summary import summarize
 from .template_preview import build_preview
 
 # Fields kept when the platform of an entity is changed while editing.
@@ -176,7 +177,11 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
         if self.source == SOURCE_RECONFIGURE:
             menu.append("device_settings")
         menu.append("save")
-        return self.async_show_menu(step_id="init", menu_options=menu)
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=menu,
+            description_placeholders={"entities": summarize(self._working_copy)},
+        )
 
     async def async_step_save(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Store the working copy; the integration reloads afterwards."""

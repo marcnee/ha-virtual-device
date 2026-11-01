@@ -386,3 +386,16 @@ async def test_sensor_details_are_optional(hass: HomeAssistant, setup_device: Se
         CONF_NAME: "Status",
         CONF_SOURCE_ENTITY: SOURCE,
     }
+
+
+async def test_menu_lists_the_entities_of_the_device(
+    hass: HomeAssistant, setup_device: SetupDevice
+) -> None:
+    entity = {CONF_ID: "temp", CONF_PLATFORM: "sensor", CONF_NAME: "Temp"}
+    entry = await setup_device([entity | {CONF_SOURCE_ENTITY: "sensor.boiler"}])
+
+    result = await reconfigure(hass, entry)
+
+    assert result["description_placeholders"] == {
+        "entities": "- **Temp** (sensor) from `sensor.boiler`"
+    }

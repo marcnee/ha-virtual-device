@@ -28,6 +28,7 @@ Done
 - [x] English translations
 - [x] Release workflow (GitHub release + ZIP for HACS)
 - [x] The activity list shows which virtual entity forwarded a command
+- [x] The menu of a device lists its entities with type and source
 - [x] Demo configuration and VS Code debugging for development
 
 Next
@@ -98,7 +99,6 @@ Operation
 Usability
 - Fewer forms per entity: for simple types (binary sensor, button) merge the basics and details
 - A way out of every form, since Home Assistant flows have no Back button (e.g. a *Cancel* entry)
-- A summary before saving: the entities of the device with type and source
 - Show template and source errors on the entity itself (an `error` attribute), not only in the log
 - A repair issue also for a source that stays unavailable for a long time (after a waiting time,
   to avoid false alarms)

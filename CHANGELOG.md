@@ -6,6 +6,10 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+### Added
+- The menu of a virtual device lists its entities with type and source, so you see what *Save and
+  finish* will store.
+
 ## [0.2.0] - 2026-10-31
 
 ### Added
