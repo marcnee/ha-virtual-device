@@ -24,6 +24,7 @@
           "menu_options": {
             "add_from_source": "Add entity from a source (suggests settings)",
             "add_entity": "Add entity manually",
+            "add_template_entity": "Add sensor from a template (no source)",
             "edit_entity": "Edit entity",
             "remove_entity": "Remove entities",
             "device_settings": "Device settings (name, manufacturer, model)",
@@ -40,6 +41,25 @@
           },
           "data_description": {
             "icon": "Optional. Without it the entity uses the icon of its source, if the source has one."
+          }
+        },
+        "add_template_entity": {
+          "title": "Type and name",
+          "description": "A sensor or binary sensor without a source. Its value comes from a template that can read any entities.",
+          "data": {
+            "platform": "Type",
+            "name": "Name",
+            "icon": "Icon"
+          },
+          "data_description": {
+            "icon": "Optional."
+          }
+        },
+        "template_value": {
+          "title": "Value template",
+          "description": "The template can read any entity, for example `'{{' states('sensor.a') | float(0) + states('sensor.b') | float(0) '}}'`. The entity updates when one of the entities it reads changes. Entities are only read, never modified.",
+          "data": {
+            "value_template": "Value template"
           }
         },
         "entity_source": {

@@ -40,6 +40,7 @@ from .const import (
     CONF_TEST_TEMPLATE,
     CONF_VALUE_TEMPLATE,
     COPY_SELECTED,
+    TEMPLATE_PLATFORMS,
 )
 from .flow_forms import (
     attributes_schema,
@@ -47,6 +48,8 @@ from .flow_forms import (
     details_schema,
     device_schema,
     source_schema,
+    template_basics_schema,
+    template_value_schema,
 )
 from .flow_validation import validate_details, validate_source
 from .forwarding import forwarding_actions
@@ -69,12 +72,18 @@ _DEVICE_KEYS = (CONF_MANUFACTURER, CONF_MODEL)
 _SHARED_KEYS = {CONF_ID, CONF_ICON, *_SOURCE_KEYS}
 
 
+def _is_template_only(config: dict[str, Any]) -> bool:
+    return config[CONF_PLATFORM] in TEMPLATE_PLATFORMS and CONF_SOURCE_ENTITY not in config
+
+
 class _Mode(Enum):
     """How the entity in the draft is being created or changed."""
 
     ADD = auto()  # type and name first, then the source
     ADD_FROM_SOURCE = auto()  # the source first; type and name are suggested from it
     EDIT = auto()  # type and name first, then the source; all forms are prefilled
+    ADD_TEMPLATE = auto()  # type and name first, then only a template; no source
+    EDIT_TEMPLATE = auto()  # like ADD_TEMPLATE, all forms are prefilled
 
 
 class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
@@ -90,7 +99,12 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
     @property
     def _adding(self) -> bool:
         """A new entity is created (not edited): values suggested by the source fill the forms."""
-        return self._mode is not _Mode.EDIT
+        return self._mode in (_Mode.ADD, _Mode.ADD_FROM_SOURCE, _Mode.ADD_TEMPLATE)
+
+    @property
+    def _template_only(self) -> bool:
+        """The entity has a template instead of a source."""
+        return self._mode in (_Mode.ADD_TEMPLATE, _Mode.EDIT_TEMPLATE)
 
     @property
     def _source_first(self) -> bool:
@@ -171,7 +185,7 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
     # ---- menu -----------------------------------------------------------------------------
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Main menu."""
-        menu = ["add_from_source", "add_entity"]
+        menu = ["add_from_source", "add_entity", "add_template_entity"]
         if self._working_copy:
             menu += ["edit_entity", "remove_entity"]
         if self.source == SOURCE_RECONFIGURE:
@@ -231,6 +245,9 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
         if user_input is not None:
             chosen = next(e for e in self._working_copy if e[CONF_ID] == user_input[CONF_PICK])
             self._draft = deepcopy(chosen)
+            if _is_template_only(chosen):
+                self._mode = _Mode.EDIT_TEMPLATE
+                return self._show_basics_form()
             self._mode = _Mode.EDIT
             return self._show_basics_form()
         schema = vol.Schema(
@@ -284,7 +301,37 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
         return await self._after_source_form()
 
     def _show_basics_form(self) -> SubentryFlowResult:
+        if self._template_only:
+            return self.async_show_form(
+                step_id="add_template_entity", data_schema=template_basics_schema(self._draft)
+            )
         return self.async_show_form(step_id="add_entity", data_schema=basics_schema(self._draft))
+
+    async def async_step_add_template_entity(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Type and name of an entity that only has a template."""
+        if user_input is None:
+            self._draft = {}
+            self._mode = _Mode.ADD_TEMPLATE
+            return self._show_basics_form()
+        self._draft.pop(CONF_ICON, None)
+        self._draft |= {k: v for k, v in user_input.items() if v}
+        return self._show_template_form()
+
+    async def async_step_template_value(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """The template that gives the value."""
+        if user_input is None:
+            return self._show_template_form()
+        self._draft |= user_input
+        return await self.async_step_entity_details()
+
+    def _show_template_form(self) -> SubentryFlowResult:
+        return self.async_show_form(
+            step_id="template_value", data_schema=template_value_schema(self._draft)
+        )
 
     async def async_step_entity_source(
         self, user_input: dict[str, Any] | None = None

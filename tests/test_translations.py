@@ -23,6 +23,8 @@ SOURCE_FIELDS = [
 OPTION_FIELDS = {
     "add_from_source": SOURCE_FIELDS,
     "add_entity": ["platform", "name", "icon"],
+    "add_template_entity": ["platform", "name", "icon"],
+    "template_value": ["value_template"],
     "entity_source": SOURCE_FIELDS,
     "entity_details": [
         "min_value",
@@ -69,6 +71,7 @@ def test_device_menu_texts() -> None:
     assert set(init["menu_options"]) == {
         "add_from_source",
         "add_entity",
+        "add_template_entity",
         "edit_entity",
         "remove_entity",
         "device_settings",

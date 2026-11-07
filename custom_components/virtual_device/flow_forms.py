@@ -53,6 +53,7 @@ from .const import (
     CONF_VALUE_TEMPLATE,
     COPY_MODES,
     PLATFORMS,
+    TEMPLATE_PLATFORMS,
 )
 from .device_classes import (
     BINARY_SENSOR_DEVICE_CLASSES,
@@ -119,7 +120,7 @@ def details_schema(platform: str, draft: dict[str, Any]) -> vol.Schema:
     return vol.Schema(fields)
 
 
-def basics_schema(draft: dict[str, Any]) -> vol.Schema:
+def basics_schema(draft: dict[str, Any], platforms: list[Platform] = PLATFORMS) -> vol.Schema:
     """Type, name and icon of an entity."""
     return vol.Schema(
         {
@@ -127,7 +128,7 @@ def basics_schema(draft: dict[str, Any]) -> vol.Schema:
                 CONF_PLATFORM, default=draft.get(CONF_PLATFORM, Platform.SENSOR)
             ): SelectSelector(
                 SelectSelectorConfig(
-                    options=[str(p) for p in PLATFORMS],
+                    options=[str(p) for p in platforms],
                     mode=SelectSelectorMode.DROPDOWN,
                     translation_key="platform",
                 )
@@ -167,6 +168,22 @@ def source_schema(draft: dict[str, Any]) -> vol.Schema:
                 CONF_ATTRIBUTE_TEMPLATES, description=suggest(draft, CONF_ATTRIBUTE_TEMPLATES)
             ): ObjectSelector(),
             vol.Optional(CONF_TEST_TEMPLATE): BooleanSelector(),
+        }
+    )
+
+
+def template_basics_schema(draft: dict[str, Any]) -> vol.Schema:
+    """Type, name and icon of an entity that only has a template."""
+    return basics_schema(draft, TEMPLATE_PLATFORMS)
+
+
+def template_value_schema(draft: dict[str, Any]) -> vol.Schema:
+    """The template that gives the value of an entity without a source."""
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_VALUE_TEMPLATE, description=suggest(draft, CONF_VALUE_TEMPLATE)
+            ): TemplateSelector()
         }
     )
 

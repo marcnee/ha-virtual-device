@@ -51,7 +51,10 @@ of the ZIP.
 3. **Add entity from a source**: pick the source entity (and optional attribute and template).
    Type, name, unit, device class, number range and select options are suggested from it and can be
    changed. Or use **Add entity manually**: type and name first, then the source. Use this for
-   buttons, which need no source.
+   buttons, which need no source. **Add sensor from a template** builds a sensor or binary sensor
+   without a source: its value is a template that reads any entities, like a template helper
+   (`'{{' states('sensor.a') | float(0) + states('sensor.b') | float(0) '}}'`), and it updates
+   when one of them changes.
 4. **Save and finish**. The entities appear under the new virtual device.
 
 To change a device, open its menu on the entry and choose **Edit virtual device**; delete it there

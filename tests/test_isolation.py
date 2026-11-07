@@ -18,6 +18,7 @@ from custom_components.virtual_device.const import (
     CONF_NAME,
     CONF_PLATFORM,
     CONF_SOURCE_ENTITY,
+    CONF_VALUE_TEMPLATE,
     COPY_ALL,
     DOMAIN,
     PLATFORMS,
@@ -175,3 +176,22 @@ async def test_extra_sources_are_only_read_and_a_missing_one_is_repaired_in_the_
     assert subentry.data[CONF_ENTITIES][0][CONF_EXTRA_SOURCES] == [SOURCE]
     assert [key for key in ir.async_get(hass).issues if key[0] == DOMAIN] == []
     assert outside_view(hass) | {"source_state": None} == before | {"source_state": None}
+
+
+async def test_a_template_entity_without_a_source_only_reads_what_it_uses(
+    hass: HomeAssistant, setup_device: SetupDevice
+) -> None:
+    for platform in PLATFORMS:
+        assert await async_setup_component(hass, platform, {})
+    add_foreign_source(hass)
+    before = outside_view(hass)
+
+    template = {CONF_VALUE_TEMPLATE: f"{{{{ states('{SOURCE}') | float(0) * 2 }}}}"}
+    double = {CONF_ID: "double", CONF_PLATFORM: "sensor", CONF_NAME: "Double"}
+    await setup_device([double | template])
+    assert hass.states.get("sensor.heat_pump_double").state == "10.0"
+    assert outside_view(hass) == before
+
+    hass.states.async_set(SOURCE, "6", {"unit_of_measurement": "°C", "room": "Garden"})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.heat_pump_double").state == "12.0"

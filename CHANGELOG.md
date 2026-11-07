@@ -7,6 +7,9 @@ Changes that need action from users go under `### Breaking` at the top of their 
 ## [Unreleased]
 
 ### Added
+- **Sensors from a template**: a sensor or binary sensor does not need a source any more. Choose
+  *Add sensor from a template* and enter a template that reads any entities, like a template
+  helper, but directly on the virtual device. It updates when an entity it reads changes.
 - The menu of a virtual device lists its entities with type and source, so you see what *Save and
   finish* will store.
 

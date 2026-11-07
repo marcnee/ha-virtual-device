@@ -28,6 +28,7 @@ Done
 - [x] English translations
 - [x] Release workflow (GitHub release + ZIP for HACS)
 - [x] The activity list shows which virtual entity forwarded a command
+- [x] Sensor and binary sensor from a template alone, without a source
 - [x] The menu of a device lists its entities with type and source
 - [x] Demo configuration and VS Code debugging for development
 
@@ -68,6 +69,9 @@ Features
   entity for each with type, name and settings suggested (the project's core idea, today it takes
   one pass through the forms per entity)
 - Duplicate an entity (same settings and templates, new source)
+- Sensor with a value that the user sets (like an input_number / input_text helper), through an
+  action on the virtual entity; needs stored state and a service
+- Attribute templates and *Test the templates* for entities without a source
 - Switch, number and select without a source entity (optimistic state)
 - A condition for binary sensors without writing a template (e.g. above 50)
 - Apply the suggestions of a source (unit, classes) to several entities at once

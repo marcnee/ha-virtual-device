@@ -31,7 +31,12 @@ async def test_new_device_asks_for_its_name_then_shows_the_menu(
     result = await submit(hass, result["flow_id"], {CONF_DEVICE_NAME: "Boiler"})
 
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["add_from_source", "add_entity", "save"]
+    assert result["menu_options"] == [
+        "add_from_source",
+        "add_entity",
+        "add_template_entity",
+        "save",
+    ]
 
 
 async def test_new_device_without_entities_is_created(

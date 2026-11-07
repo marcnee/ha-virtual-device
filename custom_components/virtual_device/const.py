@@ -15,6 +15,8 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.BUTTON,
 ]
+# Types that can get their value from a template alone, without a source.
+TEMPLATE_PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 # Config entry
 CONF_DEVICE_NAME = "device_name"

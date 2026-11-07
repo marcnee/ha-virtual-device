@@ -12,7 +12,11 @@ from homeassistant.core import Event, EventStateChangedData, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import (
+    TrackTemplate,
+    async_track_state_change_event,
+    async_track_template_result,
+)
 
 from .actions import ActionRunner
 from .attributes import copied_attributes
@@ -36,7 +40,7 @@ from .const import (
     DOMAIN,
     EVENT_COMMAND_FORWARDED,
 )
-from .transform import AttributeTransformer, ValueTransformer, raw_value
+from .transform import AttributeTransformer, TemplateValue, ValueTransformer, raw_value
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -102,6 +106,22 @@ class VirtualEntity(Entity):
                 )
             )
             self._refresh()
+        elif template := self._config.get(CONF_VALUE_TEMPLATE):
+            self._follow_template(TemplateValue(self.hass, template, name))
+
+    def _follow_template(self, value: TemplateValue) -> None:
+        """Without a source the template decides which entities the value follows."""
+
+        @callback
+        def changed(*_: Any) -> None:
+            self._apply(value())
+            self.async_write_ha_state()
+
+        tracker = async_track_template_result(
+            self.hass, [TrackTemplate(value.template, None)], changed
+        )
+        self.async_on_remove(tracker.async_remove)
+        self._apply(value())
 
     def _build_actions(self, name: str) -> dict[str, ActionRunner]:
         """Prepare the configured actions. An invalid one only disables that command."""
