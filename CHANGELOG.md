@@ -6,6 +6,8 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-07
+
 ### Added
 - **Sensors from a template**: a sensor or binary sensor does not need a source any more. Choose
   *Add sensor from a template* and enter a template that reads any entities, like a template

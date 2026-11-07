@@ -150,6 +150,9 @@ start with an empty `dev/config`)
 - [ ] *Extra sources*: a sensor with a source, an extra source and a template that reads
       `sources['...']` shows the combined value, updates when either entity changes, and the test
       shows the result; deleting the extra source raises its own repair issue
+- [ ] *Add sensor from a template*: a sensor and a binary sensor without a source show the result
+      of their template, update when an entity they read changes, and can be edited again; the
+      menu lists all entities of the device with type and source
 - [ ] A binary sensor has a device class that shows in its states (for example door: open/closed)
 - [ ] *Selected attributes* lists the attributes of the source; copied attributes and attribute
       templates show up and follow the source; invalid templates show an error in the form
