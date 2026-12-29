@@ -28,6 +28,7 @@ from .const import (
     ATTR_SOURCE_ATTRIBUTE,
     ATTR_SOURCE_ENTITY,
     CONF_ATTRIBUTE_TEMPLATES,
+    CONF_AWAITED_SOURCE,
     CONF_EXTRA_SOURCES,
     CONF_ICON,
     CONF_ID,
@@ -99,7 +100,9 @@ class VirtualEntity(Entity):
             self.hass, self._config.get(CONF_ATTRIBUTE_TEMPLATES, {}), name, self._extra_sources
         )
         self._actions = self._build_actions(name)
-        if self._source:
+        if CONF_AWAITED_SOURCE in self._config:
+            self._attr_available = False
+        elif self._source:
             self.async_on_remove(
                 async_track_state_change_event(
                     self.hass, [self._source, *self._extra_sources], self._handle_source_event

@@ -149,11 +149,13 @@
           "data": {
             "device_name": "Device name",
             "manufacturer": "Manufacturer",
-            "model": "Model"
+            "model": "Model",
+            "copy_from": "Copy from"
           },
           "data_description": {
             "manufacturer": "Optional. Shown on the device page.",
-            "model": "Optional. Shown on the device page."
+            "model": "Optional. Shown on the device page.",
+            "copy_from": "Optional. Start with the entities of an existing device. The next step asks for the new sources. Empty manufacturer and model are taken from it."
           }
         },
         "select_attributes": {
@@ -175,6 +177,10 @@
             "manufacturer": "Optional. Shown on the device page.",
             "model": "Optional. Shown on the device page."
           }
+        },
+        "copy_sources": {
+          "title": "Sources of the copy",
+          "description": "Each field stands for an entity the original uses. Choose the one the copy uses instead. Templates and actions are rewritten to match.\n\nWithout a choice, a virtual entity is kept but unavailable until you give it a source with **Edit entity**, and actions naming that entity are left out. Actions that target a device or an area are copied unchanged, check them."
         }
       },
       "error": {

@@ -86,6 +86,13 @@ def test_device_step_texts(step: str, fields: list[str]) -> None:
     assert set(fields) <= set(texts["data"])
 
 
+def test_copy_texts() -> None:
+    assert DEVICE["step"]["user"]["data"]["copy_from"]
+    step = DEVICE["step"]["copy_sources"]
+    assert step["title"]
+    assert "device or an area" in step["description"]
+
+
 def test_error_texts() -> None:
     assert {
         "min_greater_max",

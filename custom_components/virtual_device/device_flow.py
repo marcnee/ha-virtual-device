@@ -8,6 +8,7 @@ from __future__ import annotations
 import uuid
 from copy import deepcopy
 from enum import Enum, auto
+from functools import partial
 from typing import Any
 
 import voluptuous as vol
@@ -24,7 +25,9 @@ from .attributes import RESERVED_ATTRIBUTES
 from .const import (
     CONF_ATTRIBUTE_NAMES,
     CONF_ATTRIBUTE_TEMPLATES,
+    CONF_AWAITED_SOURCE,
     CONF_COPY_ATTRIBUTES,
+    CONF_COPY_FROM,
     CONF_DEVICE_NAME,
     CONF_ENTITIES,
     CONF_EXTRA_SOURCES,
@@ -40,11 +43,14 @@ from .const import (
     CONF_TEST_TEMPLATE,
     CONF_VALUE_TEMPLATE,
     COPY_SELECTED,
+    SUBENTRY_TYPE_DEVICE,
     TEMPLATE_PLATFORMS,
 )
+from .copying import adopt_source, copy_entities, source_fields
 from .flow_forms import (
     attributes_schema,
     basics_schema,
+    copy_sources_schema,
     details_schema,
     device_schema,
     source_schema,
@@ -54,6 +60,7 @@ from .flow_forms import (
 from .flow_validation import validate_details, validate_source
 from .forwarding import forwarding_actions
 from .source_defaults import defaults_from_source
+from .source_exists import source_exists
 from .summary import summarize
 from .template_preview import build_preview
 
@@ -69,11 +76,15 @@ _SOURCE_KEYS = (
 )
 # Optional text properties of the device, besides its name.
 _DEVICE_KEYS = (CONF_MANUFACTURER, CONF_MODEL)
-_SHARED_KEYS = {CONF_ID, CONF_ICON, *_SOURCE_KEYS}
+_SHARED_KEYS = {CONF_ID, CONF_ICON, CONF_AWAITED_SOURCE, *_SOURCE_KEYS}
 
 
 def _is_template_only(config: dict[str, Any]) -> bool:
-    return config[CONF_PLATFORM] in TEMPLATE_PLATFORMS and CONF_SOURCE_ENTITY not in config
+    return (
+        config[CONF_PLATFORM] in TEMPLATE_PLATFORMS
+        and CONF_SOURCE_ENTITY not in config
+        and CONF_AWAITED_SOURCE not in config
+    )
 
 
 class _Mode(Enum):
@@ -95,6 +106,7 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
         self._entities: list[dict[str, Any]] | None = None
         self._draft: dict[str, Any] = {}
         self._mode = _Mode.ADD
+        self._original: list[dict[str, Any]] = []  # the entities of the device being copied
 
     @property
     def _adding(self) -> bool:
@@ -152,11 +164,43 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
 
     # ---- start: new device or existing device --------------------------------------------
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        """Ask for the name, manufacturer and model of the new device."""
-        if user_input is not None:
-            self._take_device_settings(user_input)
+        """Ask for the name, manufacturer and model of the new device, and what to copy."""
+        if user_input is None:
+            return self._show_device_form("user", self._originals())
+        user_input = dict(user_input)
+        copy_from = user_input.pop(CONF_COPY_FROM, None)
+        self._take_device_settings(user_input)
+        if copy_from is None:
             return await self.async_step_init()
-        return self._show_device_form("user")
+        return await self._start_copy(copy_from)
+
+    def _originals(self) -> dict[str, str]:
+        """The devices that can be copied: ID and name."""
+        return {
+            subentry.subentry_id: subentry.title
+            for subentry in self._get_entry().subentries.values()
+            if subentry.subentry_type == SUBENTRY_TYPE_DEVICE
+        }
+
+    async def _start_copy(self, subentry_id: str) -> SubentryFlowResult:
+        original = self._get_entry().subentries[subentry_id].data
+        inherited = {k: original[k] for k in _DEVICE_KEYS if k in original}
+        self._device = inherited | self._device_settings
+        self._original = deepcopy(list(original[CONF_ENTITIES]))
+        return await self.async_step_copy_sources()
+
+    async def async_step_copy_sources(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Choose the entities of the copy for those of the original, all at once."""
+        exists = partial(source_exists, self.hass)
+        fields = source_fields(self._original, exists)
+        if user_input is None and fields:
+            return self.async_show_form(
+                step_id="copy_sources", data_schema=copy_sources_schema(fields)
+            )
+        self._entities = copy_entities(self._original, user_input or {}, exists)
+        return await self.async_step_init()
 
     async def async_step_device_settings(
         self, user_input: dict[str, Any] | None = None
@@ -167,9 +211,10 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
             return await self.async_step_init()
         return self._show_device_form("device_settings")
 
-    def _show_device_form(self, step_id: str) -> SubentryFlowResult:
-        current = self._device_settings
-        schema = device_schema(current)
+    def _show_device_form(
+        self, step_id: str, originals: dict[str, str] | None = None
+    ) -> SubentryFlowResult:
+        schema = device_schema(self._device_settings, originals)
         return self.async_show_form(step_id=step_id, data_schema=schema)
 
     def _take_device_settings(self, user_input: dict[str, Any]) -> None:
@@ -279,7 +324,7 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
         if icon := user_input.get(CONF_ICON):
             self._draft[CONF_ICON] = icon
         if platform == Platform.BUTTON:
-            for key in _SOURCE_KEYS:
+            for key in (*_SOURCE_KEYS, CONF_AWAITED_SOURCE):
                 self._draft.pop(key, None)
             return await self.async_step_entity_details()
         if self._source_first:
@@ -412,6 +457,7 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
         self._draft |= user_input
         if user_input.get(CONF_COPY_ATTRIBUTES) == COPY_SELECTED and names:
             self._draft[CONF_ATTRIBUTE_NAMES] = names  # shown again as the current choice
+        self._draft = adopt_source(self._draft)
 
     async def async_step_entity_details(
         self, user_input: dict[str, Any] | None = None

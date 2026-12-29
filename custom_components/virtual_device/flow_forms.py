@@ -16,6 +16,7 @@ from homeassistant.helpers.selector import (
     NumberSelectorConfig,
     NumberSelectorMode,
     ObjectSelector,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -33,6 +34,7 @@ from .const import (
     CONF_ATTRIBUTE_NAMES,
     CONF_ATTRIBUTE_TEMPLATES,
     CONF_COPY_ATTRIBUTES,
+    CONF_COPY_FROM,
     CONF_DEVICE_CLASS,
     CONF_DEVICE_NAME,
     CONF_EXTRA_SOURCES,
@@ -206,8 +208,25 @@ def attributes_schema(draft: dict[str, Any], offered: list[str]) -> vol.Schema:
     )
 
 
-def device_schema(current: dict[str, str]) -> vol.Schema:
-    """Name, manufacturer and model of a virtual device."""
+def copy_sources_schema(fields: dict[str, str | None]) -> vol.Schema:
+    """One field per entity of the original, labelled with its ID, for its replacement."""
+    return vol.Schema(
+        {
+            vol.Optional(entity_id, description={"suggested_value": value}): EntitySelector()
+            for entity_id, value in fields.items()
+        }
+    )
+
+
+def device_schema(current: dict[str, str], originals: dict[str, str] | None = None) -> vol.Schema:
+    """Name, manufacturer and model of a virtual device; a new one can copy one of `originals`."""
+    copy_from: dict[Any, Any] = {}
+    if originals:
+        options = [SelectOptionDict(value=k, label=v) for k, v in originals.items()]
+        selector = SelectSelector(
+            SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        )
+        copy_from[vol.Optional(CONF_COPY_FROM)] = selector
     return vol.Schema(
         {
             vol.Required(CONF_DEVICE_NAME, description=suggest(current, CONF_DEVICE_NAME)): (
@@ -217,5 +236,6 @@ def device_schema(current: dict[str, str]) -> vol.Schema:
                 TextSelector()
             ),
             vol.Optional(CONF_MODEL, description=suggest(current, CONF_MODEL)): TextSelector(),
+            **copy_from,
         }
     )

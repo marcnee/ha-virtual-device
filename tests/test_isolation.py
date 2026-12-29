@@ -12,6 +12,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.virtual_device.const import (
     CONF_COPY_ATTRIBUTES,
+    CONF_COPY_FROM,
+    CONF_DEVICE_NAME,
     CONF_ENTITIES,
     CONF_EXTRA_SOURCES,
     CONF_ID,
@@ -25,6 +27,7 @@ from custom_components.virtual_device.const import (
 )
 
 from .conftest import SetupDevice
+from .helpers import choose, new_device, submit
 
 SOURCE = "sensor.outside_temperature"
 
@@ -195,3 +198,25 @@ async def test_a_template_entity_without_a_source_only_reads_what_it_uses(
     hass.states.async_set(SOURCE, "6", {"unit_of_measurement": "°C", "room": "Garden"})
     await hass.async_block_till_done()
     assert hass.states.get("sensor.heat_pump_double").state == "12.0"
+
+
+async def test_copying_a_device_leaves_everything_else_alone(
+    hass: HomeAssistant, setup_device: SetupDevice
+) -> None:
+    for platform in PLATFORMS:
+        assert await async_setup_component(hass, platform, {})
+    add_foreign_source(hass)
+    before = outside_view(hass)
+    entry = await setup_device([virtual_sensor("outside", "Outside")])
+
+    original = next(iter(entry.subentries))
+    result = await new_device(hass, entry)
+    result = await submit(
+        hass, result["flow_id"], {CONF_DEVICE_NAME: "Copy", CONF_COPY_FROM: original}
+    )
+    result = await submit(hass, result["flow_id"], {SOURCE: SOURCE})
+    await choose(hass, result["flow_id"], "save")
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.copy_outside").state == "5"
+    assert outside_view(hass) == before

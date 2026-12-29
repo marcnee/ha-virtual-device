@@ -29,9 +29,16 @@ class Step:
     migrate_device: Callable[[dict[str, Any]], dict[str, Any]]
 
 
-# In order, each step starting where the previous one ended. None yet: 0.1.0 (version 2.1) is the
-# only layout released so far; tests/released/0.1.0.json freezes it.
-STEPS: tuple[Step, ...] = ()
+def _nothing_to_change(data: dict[str, Any]) -> dict[str, Any]:
+    """For a new optional field: the stored data is valid as it is."""
+    return data
+
+
+# In order, each step starting where the previous one ended.
+STEPS: tuple[Step, ...] = (
+    # 2.2 adds `awaited_source`; older code would not understand it, so it refuses such entries.
+    Step((2, 1), (2, 2), _nothing_to_change),
+)
 
 
 def migrate_device_data(

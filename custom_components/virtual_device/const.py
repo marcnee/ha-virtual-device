@@ -25,6 +25,9 @@ CONF_ENTITIES = "entities"
 # Options flow
 CONF_PICK = "virtual_entity"
 
+# Field of the form for a new device: the device to copy; never stored
+CONF_COPY_FROM = "copy_from"
+
 # Field of the source forms that shows the result of the templates; never stored
 CONF_TEST_TEMPLATE = "test_template"
 
