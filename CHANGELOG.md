@@ -6,6 +6,8 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Changed
 - Developed and tested with Home Assistant 2026.12.4; 2026.10 is still supported.
 
