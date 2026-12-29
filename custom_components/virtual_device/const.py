@@ -27,6 +27,8 @@ CONF_ENTITIES = "entities"
 CONF_PICK = "virtual_entity"
 
 # Field of the form for a new device: the device to copy; never stored
+CONF_SERVICE = "service"
+DEFAULT_SERVICE_NAME = "Virtual Device"
 CONF_COPY_FROM = "copy_from"
 
 # Field of the source forms that shows the result of the templates; never stored

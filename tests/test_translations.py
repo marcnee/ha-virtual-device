@@ -53,7 +53,7 @@ DEVICE = STRINGS.get("config_subentries", {}).get("device", {})
 
 def test_service_setup_texts() -> None:
     assert STRINGS["config"]["step"]["user"]["description"]
-    assert STRINGS["config"]["abort"]["single_instance_allowed"]
+    assert STRINGS["config"]["step"]["user"]["data"]["name"]
 
 
 def test_device_flow_entry_texts() -> None:
@@ -76,6 +76,7 @@ def test_device_menu_texts() -> None:
         "edit_entity",
         "remove_entity",
         "device_settings",
+        "move",
         "save",
     }
 
@@ -85,6 +86,12 @@ def test_device_step_texts(step: str, fields: list[str]) -> None:
     texts = DEVICE["step"][step]
     assert texts["title"]
     assert set(fields) <= set(texts["data"])
+
+
+def test_move_texts() -> None:
+    assert DEVICE["step"]["move"]["data"]["service"]
+    assert DEVICE["abort"]["moved"]
+    assert DEVICE["abort"]["service_not_available"]
 
 
 def test_copy_texts() -> None:

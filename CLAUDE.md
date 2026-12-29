@@ -60,7 +60,8 @@ Run `ruff format .` and the tests before every commit.
 ## Layout
 
 - `custom_components/virtual_device/` the integration (`manifest.json`, ...)
-  - `config_flow.py` sets up the single service; `device_flow.py` is the subentry flow that
+  - `config_flow.py` sets up a named service (there can be several, they group devices);
+    `moving.py` moves a device between them without recreating it; `device_flow.py` is the subentry flow that
     creates/edits one virtual device (the order of the steps). Each virtual device is a config
     subentry of the service. `flow_forms.py` has the form schemas, `flow_validation.py` the checks
     of what was entered.

@@ -20,6 +20,7 @@ from custom_components.virtual_device.const import (
     CONF_ID,
     CONF_NAME,
     CONF_PLATFORM,
+    CONF_SERVICE,
     CONF_SOURCE_ENTITY,
     CONF_TEMPERATURE_SENSOR,
     CONF_VALUE_TEMPLATE,
@@ -28,7 +29,7 @@ from custom_components.virtual_device.const import (
     PLATFORMS,
 )
 
-from .conftest import SetupDevice
+from .conftest import SetupDevice, SetupDevices
 from .helpers import choose, new_device, submit
 
 SOURCE = "sensor.outside_temperature"
@@ -114,6 +115,29 @@ async def test_setting_up_changing_and_removing_devices_leaves_everything_else_a
 
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
+    assert outside_view(hass) == before
+
+
+async def test_moving_a_device_to_another_service_leaves_everything_else_alone(
+    hass: HomeAssistant, setup_devices: SetupDevices
+) -> None:
+    for platform in PLATFORMS:
+        assert await async_setup_component(hass, platform, {})
+    add_foreign_source(hass)
+    before = outside_view(hass)
+    entry = await setup_devices({"Heat pump": [virtual_sensor("outside", "Outside")]})
+    other = await setup_devices({})
+
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "device"),
+        context={"source": "reconfigure", "subentry_id": next(iter(entry.subentries))},
+    )
+    result = await choose(hass, result["flow_id"], "move")
+    await submit(hass, result["flow_id"], {CONF_SERVICE: other.entry_id})
+    await hass.async_block_till_done()
+
+    assert len(other.subentries) == 1
+    assert hass.states.get("sensor.heat_pump_outside") is not None
     assert outside_view(hass) == before
 
 

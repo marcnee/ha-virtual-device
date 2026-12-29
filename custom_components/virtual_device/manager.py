@@ -7,7 +7,8 @@ Other entities and other devices keep running untouched.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
@@ -79,6 +80,20 @@ class EntityManager:
             self.remove_stale_registry_entries()
             await self._start(start, wanted)
             self.issues.update()
+
+    async def async_release(self, subentry_id: str) -> None:
+        """Stop the entities of a device that leaves this service; their registry entries stay."""
+        async with self._lock:
+            for key in [key for key in self._running if key[0] == subentry_id]:
+                del self._running[key]
+                await self._entities.pop(key).async_remove()
+            self.issues.forget(subentry_id)
+
+    @asynccontextmanager
+    async def async_hold(self) -> AsyncIterator[None]:
+        """Apply no configuration changes while the caller arranges the registries."""
+        async with self._lock:
+            yield
 
     async def _start(self, keys: set[EntityKey], wanted: dict[EntityKey, Definition]) -> None:
         by_group: dict[tuple[str, str], list[VirtualEntity]] = {}

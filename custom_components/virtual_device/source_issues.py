@@ -59,9 +59,17 @@ class SourceIssues:
             self._unsubscribe_start()
         self._started = False
         self._unwatch()
-        for key, source in self._raised:
+        self._delete(set(self._raised))
+
+    @callback
+    def forget(self, subentry_id: str) -> None:
+        """Remove the issues of a device that leaves this service."""
+        self._delete({issue for issue in self._raised if issue[0][0] == subentry_id})
+
+    def _delete(self, issues: set[MissingSource]) -> None:
+        for key, source in issues:
             ir.async_delete_issue(self._hass, DOMAIN, issue_id(key, source))
-        self._raised.clear()
+        self._raised -= issues
 
     @callback
     def _on_started(self, hass: HomeAssistant) -> None:

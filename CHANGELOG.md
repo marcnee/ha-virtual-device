@@ -6,6 +6,12 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+### Added
+- **Group devices**: add the integration several times, each service with its own name (for example
+  *Radiators* and *Windows*). Move a device into another service with **Edit virtual device →
+  Move to another service**: entity IDs, history, long-term statistics and your settings stay.
+  *Copy from* offers the devices of all services.
+
 ## [0.4.0] - 2026-12-29
 
 ### Changed

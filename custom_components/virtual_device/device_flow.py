@@ -9,10 +9,17 @@ import uuid
 from copy import deepcopy
 from enum import Enum, auto
 from functools import partial
+from types import MappingProxyType
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigSubentryFlow, SubentryFlowResult
+from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
+    ConfigEntry,
+    ConfigSubentry,
+    ConfigSubentryFlow,
+    SubentryFlowResult,
+)
 from homeassistant.const import Platform
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -38,12 +45,14 @@ from .const import (
     CONF_NAME,
     CONF_PICK,
     CONF_PLATFORM,
+    CONF_SERVICE,
     CONF_SOURCE_ATTRIBUTE,
     CONF_SOURCE_ENTITY,
     CONF_TEMPERATURE_SENSOR,
     CONF_TEST_TEMPLATE,
     CONF_VALUE_TEMPLATE,
     COPY_SELECTED,
+    DOMAIN,
     SUBENTRY_TYPE_DEVICE,
     TEMPLATE_PLATFORMS,
 )
@@ -54,12 +63,14 @@ from .flow_forms import (
     copy_sources_schema,
     details_schema,
     device_schema,
+    move_schema,
     source_schema,
     template_basics_schema,
     template_value_schema,
 )
 from .flow_validation import validate_details, validate_source
 from .forwarding import forwarding_actions
+from .moving import async_move_device
 from .source_defaults import defaults_from_source
 from .source_exists import source_exists
 from .summary import summarize
@@ -187,14 +198,27 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
 
     def _originals(self) -> dict[str, str]:
         """The devices that can be copied: ID and name."""
+        services = self.hass.config_entries.async_entries(DOMAIN)
         return {
-            subentry.subentry_id: subentry.title
-            for subentry in self._get_entry().subentries.values()
+            subentry_id: f"{service.title}: {device.title}" if len(services) > 1 else device.title
+            for service in services
+            for subentry_id, device in self._devices(service).items()
+        }
+
+    @staticmethod
+    def _devices(service: ConfigEntry) -> dict[str, ConfigSubentry]:
+        return {
+            subentry_id: subentry
+            for subentry_id, subentry in service.subentries.items()
             if subentry.subentry_type == SUBENTRY_TYPE_DEVICE
         }
 
     async def _start_copy(self, subentry_id: str) -> SubentryFlowResult:
-        original = self._get_entry().subentries[subentry_id].data
+        original = next(
+            devices[subentry_id].data
+            for service in self.hass.config_entries.async_entries(DOMAIN)
+            if subentry_id in (devices := self._devices(service))
+        )
         inherited = {k: original[k] for k in _DEVICE_KEYS if k in original}
         self._device = inherited | self._device_settings
         self._original = deepcopy(list(original[CONF_ENTITIES]))
@@ -246,6 +270,8 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
             menu += ["edit_entity", "remove_entity"]
         if self.source == SOURCE_RECONFIGURE:
             menu.append("device_settings")
+            if self._other_services():
+                menu.append("move")
         menu.append("save")
         return self.async_show_menu(
             step_id="init",
@@ -256,9 +282,7 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
     async def async_step_save(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Store the working copy; the integration reloads afterwards."""
         device = self._device_settings
-        data = {CONF_ENTITIES: self._working_copy} | {
-            k: device[k] for k in _DEVICE_KEYS if k in device
-        }
+        data = self._device_data()
         if self.source == SOURCE_RECONFIGURE:
             return self.async_update_and_abort(
                 self._get_entry(),
@@ -267,6 +291,41 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
                 data=data,
             )
         return self.async_create_entry(title=device[CONF_DEVICE_NAME], data=data)
+
+    def _device_data(self) -> dict[str, Any]:
+        """The working copy of the device as it is stored."""
+        device = self._device_settings
+        return {CONF_ENTITIES: self._working_copy} | {
+            k: device[k] for k in _DEVICE_KEYS if k in device
+        }
+
+    def _other_services(self) -> list[ConfigEntry]:
+        """The running services this device could move to."""
+        own = self._get_entry().entry_id
+        return [
+            service
+            for service in self.hass.config_entries.async_loaded_entries(DOMAIN)
+            if service.entry_id != own
+        ]
+
+    async def async_step_move(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        """Save the device into another service."""
+        services = {service.entry_id: service for service in self._other_services()}
+        if user_input is None:
+            options = {key: service.title for key, service in services.items()}
+            return self.async_show_form(step_id="move", data_schema=move_schema(options))
+        if (target := services.get(user_input[CONF_SERVICE])) is None:
+            return self.async_abort(reason="service_not_available")
+        original = self._get_reconfigure_subentry()
+        moved = ConfigSubentry(
+            data=MappingProxyType(self._device_data()),
+            subentry_id=original.subentry_id,
+            subentry_type=original.subentry_type,
+            title=self._device_settings[CONF_DEVICE_NAME],
+            unique_id=original.unique_id,
+        )
+        await async_move_device(self.hass, self._get_entry(), target, moved)
+        return self.async_abort(reason="moved")
 
     # ---- remove / pick an entity ------------------------------------------------------------
     def _pick_options(self) -> list[SelectOptionDict]:

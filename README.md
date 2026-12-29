@@ -44,8 +44,8 @@ of the ZIP.
 
 ## Usage
 
-1. *Settings → Devices & services → Add integration → Virtual Device*. This sets up the service
-   once; all virtual devices live under this single entry.
+1. *Settings → Devices & services → Add integration → Virtual Device*. This sets up a service
+   with a name of your choice. Services group your virtual devices (see *Grouping devices*).
 2. Click **Add virtual device** on the entry and enter a device name. Manufacturer and model are
    optional and shown on the device page.
 3. **Add entity from a source**: pick the source entity (and optional attribute and template).
@@ -61,6 +61,19 @@ To change a device, open its menu on the entry and choose **Edit virtual device*
 too. In the menu you can add, edit and remove entities, and **Device settings** changes the name,
 manufacturer and model. Changes only apply after *Save and finish*. Removed entities are deleted
 from the entity registry. You can add as many virtual devices as you like.
+
+### Grouping devices
+
+One service is enough, but with many devices the integration page gets long. Add the integration
+again for each group, for example *Radiators* and *Windows*: every service is its own block on that
+page. Rename a service with *Rename* in its menu.
+
+To move a device into another service, choose **Edit virtual device** and then **Move to another
+service**. The device is saved with your changes and moves. It is not created again, so entity IDs,
+history, long-term statistics, the area, labels and your own names stay. **Copy from** offers the
+devices of all services.
+
+Deleting a service deletes its devices: move the ones you want to keep first.
 
 ### Copying a device
 

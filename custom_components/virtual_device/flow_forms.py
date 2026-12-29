@@ -46,6 +46,7 @@ from .const import (
     CONF_NAME,
     CONF_OPTIONS,
     CONF_PLATFORM,
+    CONF_SERVICE,
     CONF_SOURCE_ATTRIBUTE,
     CONF_SOURCE_ENTITY,
     CONF_STATE_CLASS,
@@ -227,6 +228,15 @@ def copy_sources_schema(fields: dict[str, str | None]) -> vol.Schema:
             for entity_id, value in fields.items()
         }
     )
+
+
+def move_schema(services: dict[str, str]) -> vol.Schema:
+    """The service a virtual device moves to."""
+    options = [SelectOptionDict(value=k, label=v) for k, v in services.items()]
+    selector = SelectSelector(
+        SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+    )
+    return vol.Schema({vol.Required(CONF_SERVICE): selector})
 
 
 def device_schema(current: dict[str, str], originals: dict[str, str] | None = None) -> vol.Schema:

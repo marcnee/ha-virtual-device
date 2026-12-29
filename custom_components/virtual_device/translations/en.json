@@ -3,11 +3,11 @@
     "step": {
       "user": {
         "title": "Virtual Device",
-        "description": "Set up the service. Afterwards add each virtual device with **Add virtual device**."
+        "description": "Set up a service that groups virtual devices, for example one for radiators and one for windows. Afterwards add each virtual device with **Add virtual device**.",
+        "data": {
+          "name": "Name of the service"
+        }
       }
-    },
-    "abort": {
-      "single_instance_allowed": "The service is already set up. Add virtual devices to the existing entry."
     }
   },
   "config_subentries": {
@@ -28,6 +28,7 @@
             "edit_entity": "Edit entity",
             "remove_entity": "Remove entities",
             "device_settings": "Device settings (name, manufacturer, model)",
+            "move": "Move to another service (saves the device)",
             "save": "Save and finish"
           }
         },
@@ -193,6 +194,13 @@
             "source_entity": "Modes, target temperature and presets are mirrored, and commands are passed on to it unchanged.",
             "temperature_sensor": "Optional. Shown as the current temperature instead of the one the thermostat measures. The thermostat keeps regulating with its own measurement."
           }
+        },
+        "move": {
+          "title": "Move to another service",
+          "description": "The device is saved with your changes and moves there. Entity IDs, history and your settings stay.",
+          "data": {
+            "service": "Service"
+          }
         }
       },
       "error": {
@@ -204,7 +212,9 @@
         "attribute_template_invalid": "The template of attribute \"{attribute}\" is invalid: {error}"
       },
       "abort": {
-        "reconfigure_successful": "The virtual device was saved."
+        "reconfigure_successful": "The virtual device was saved.",
+        "moved": "The device was saved and moved to the other service.",
+        "service_not_available": "That service is not running any more."
       }
     }
   },
