@@ -6,6 +6,8 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Added
 - **Group devices**: add the integration several times, each service with its own name (for example
   *Radiators* and *Windows*). Move a device into another service with **Edit virtual device →
