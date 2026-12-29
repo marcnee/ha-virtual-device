@@ -4,3 +4,5 @@ pytest-homeassistant-custom-component==0.13.375
 ruff==0.17.3
 # Debugging the tests in Docker (see DEVELOPMENT.md).
 debugpy==1.8.22
+# The version Home Assistant 2026.10.4 requires. Newer ones break the test plugin.
+habluetooth==7.1.2
