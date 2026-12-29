@@ -6,6 +6,14 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+### Added
+- **Copy a device**: when adding a virtual device, choose an existing one under *Copy from* and
+  pick the new sources in one form. Templates and actions are rewritten to match. An entity you
+  give no source stays, unavailable, until you edit it.
+
+The stored data is upgraded automatically to version 2.2; older versions of the integration cannot
+read it afterwards, so take a backup if you might downgrade.
+
 ## [0.3.0] - 2026-11-07
 
 ### Added

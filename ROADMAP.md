@@ -31,6 +31,7 @@ Done
 - [x] Sensor and binary sensor from a template alone, without a source
 - [x] The menu of a device lists its entities with type and source
 - [x] Demo configuration and VS Code debugging for development
+- [x] Copy a virtual device and choose its new sources in one form
 
 Next
 - [ ] More entity types, so that e.g. a light or climate can be rebuilt. Each type needs its own

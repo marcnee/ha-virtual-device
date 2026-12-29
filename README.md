@@ -62,6 +62,25 @@ too. In the menu you can add, edit and remove entities, and **Device settings** 
 manufacturer and model. Changes only apply after *Save and finish*. Removed entities are deleted
 from the entity registry. You can add as many virtual devices as you like.
 
+### Copying a device
+
+For several similar rooms (radiators, windows), set up one device and copy it: in **Add virtual
+device** enter the new name and choose **Copy from**. One form then lists every entity the
+original uses; pick the replacement for each. Value templates, attribute templates, extra sources
+and actions are rewritten accordingly. Entities that are only read (say a common flow temperature)
+are prefilled, sources and targets of actions are not, so a copy never controls the original's
+devices unless you choose them. Empty manufacturer and model are taken from the original. You
+review the result in the usual menu before saving.
+
+If you pick nothing for a source (no thermostat in that room), the virtual entity is kept but
+unavailable, listed as *no source yet*. Give it one later with **Edit entity**; its templates and
+actions then name the new source. Actions that name another entity without a replacement are left
+out.
+
+Limits: actions that target a device or an area (not an entity) are copied unchanged, check them.
+If an entity reads another entity's source as an extra source and you pick nothing for that one,
+it keeps reading the original's.
+
 Saving a change does not reload the service: only the entities whose settings changed are
 restarted (briefly unavailable, same entity ID), all other entities and devices keep running.
 
