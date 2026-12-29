@@ -34,6 +34,8 @@ CONF_PLATFORM = "platform"
 CONF_NAME = "name"
 CONF_SOURCE_ENTITY = "source_entity"
 CONF_SOURCE_ATTRIBUTE = "source_attribute"
+# Instead of a source, in a copied device: the entity of the original this one has no source for yet
+CONF_AWAITED_SOURCE = "awaited_source"
 # More entities the templates read; the virtual entity updates when any of them changes
 CONF_EXTRA_SOURCES = "extra_sources"
 CONF_VALUE_TEMPLATE = "value_template"
