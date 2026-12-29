@@ -491,7 +491,11 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
                 return await self.async_step_init()
             self._draft |= user_input
             schema = details_schema(platform, self._draft)
-        return self.async_show_form(step_id="entity_details", data_schema=schema, errors=errors)
+        # A step of its own, so that the thermostat is not explained with the text about actions.
+        step_id = "thermostat" if platform == Platform.CLIMATE else "entity_details"
+        return self.async_show_form(step_id=step_id, data_schema=schema, errors=errors)
+
+    async_step_thermostat = async_step_entity_details
 
     def _suggest_from_source(self, platform: str) -> None:
         """Fill details the user has not set yet: settings and forwarding actions of the source."""

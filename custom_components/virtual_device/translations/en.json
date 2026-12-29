@@ -99,17 +99,13 @@
             "action_select": "Action on select option",
             "action_press": "Action on press",
             "device_class": "Device class",
-            "state_class": "State class",
-            "source_entity": "Thermostat",
-            "temperature_sensor": "Temperature sensor"
+            "state_class": "State class"
           },
           "data_description": {
             "options": "The value (after the template) must match one option exactly.",
             "unit_of_measurement": "Optional. If a unit or class is set, the value must be numeric.",
             "device_class": "Optional. Sensors: only for numeric values. Binary sensors: sets the icon and wording of the states, for example door (open/closed).",
-            "state_class": "Optional. Use measurement for values that go up and down.",
-            "source_entity": "Modes, target temperature and presets are mirrored, and commands are passed on to it unchanged.",
-            "temperature_sensor": "Optional. Shown as the current temperature instead of the one the thermostat measures. The thermostat keeps regulating with its own measurement."
+            "state_class": "Optional. Use measurement for values that go up and down."
           }
         },
         "edit_entity": {
@@ -185,6 +181,18 @@
         "copy_sources": {
           "title": "Sources of the copy",
           "description": "Each field stands for an entity the original uses. Choose the one the copy uses instead. Templates and actions are rewritten to match.\n\nWithout a choice, a virtual entity is kept but unavailable until you give it a source with **Edit entity**, and actions naming that entity are left out. Actions that target a device or an area are copied unchanged, check them."
+        },
+        "thermostat": {
+          "title": "Thermostat",
+          "description": "The virtual thermostat mirrors an existing one. The source thermostat is only changed by the commands you give the virtual one.",
+          "data": {
+            "source_entity": "Thermostat",
+            "temperature_sensor": "Temperature sensor"
+          },
+          "data_description": {
+            "source_entity": "Modes, target temperature and presets are mirrored, and commands are passed on to it unchanged.",
+            "temperature_sensor": "Optional. Shown as the current temperature instead of the one the thermostat measures. The thermostat keeps regulating with its own measurement."
+          }
         }
       },
       "error": {

@@ -17,7 +17,7 @@ async def test_a_thermostat_asks_for_its_source_and_an_optional_sensor(
 
     result = await source_form(hass, entry, BASICS)
 
-    assert result["step_id"] == "entity_details"
+    assert result["step_id"] == "thermostat"
     assert [str(k) for k in result["data_schema"].schema] == [
         "source_entity",
         "temperature_sensor",
