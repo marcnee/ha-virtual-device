@@ -49,3 +49,15 @@ def test_the_files_made_by_building_a_release_by_hand_are_not_committed() -> Non
 
     assert "release_notes.md" in ignored
     assert HACS["filename"] in ignored
+
+
+def test_a_release_can_also_be_started_by_hand_from_main_only() -> None:
+    """For publishing without a terminal: the workflow then creates the tag itself."""
+    assert "workflow_dispatch:" in RELEASE_WORKFLOW
+    assert '"$GITHUB_REF" != "refs/heads/main"' in RELEASE_WORKFLOW
+    assert '--target "$GITHUB_SHA"' in RELEASE_WORKFLOW
+
+
+def test_a_release_by_hand_refuses_a_version_that_is_already_tagged() -> None:
+    """Otherwise the release would point at another commit than the ZIP was built from."""
+    assert 'git ls-remote --exit-code --tags origin "refs/tags/$tag"' in RELEASE_WORKFLOW

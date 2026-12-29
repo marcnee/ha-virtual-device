@@ -205,6 +205,9 @@ HACS installs the `virtual_device.zip` attached to a GitHub release.
    git tag v0.1.0 && git push origin v0.1.0
    ```
 
+Without a terminal: on GitHub choose *Actions → Release → Run workflow* on `main`. It releases the
+version of `manifest.json` and creates the tag itself; it refuses a version that is already tagged.
+
 The `Release` workflow runs the tests, checks that tag and manifest version match, builds the ZIP
 and creates the release with the CHANGELOG section of that version as its notes. (GitHub's
 generated notes are not used: they only list merged pull requests.)
