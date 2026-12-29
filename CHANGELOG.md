@@ -7,6 +7,10 @@ Changes that need action from users go under `### Breaking` at the top of their 
 ## [Unreleased]
 
 ### Added
+- **Thermostats**: a virtual device can have a thermostat that mirrors an existing one and passes
+  commands on to it, optionally showing the temperature of a separate sensor. New: the attribute
+  `temperature_sensor`, and command events named after the forwarded `climate` action. Adding an
+  entity from a `climate` source now suggests a thermostat instead of a sensor.
 - **Copy a device**: when adding a virtual device, choose an existing one under *Copy from* and
   pick the new sources in one form. Templates and actions are rewritten to match. An entity you
   give no source stays, unavailable, until you edit it.

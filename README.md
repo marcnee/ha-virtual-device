@@ -4,8 +4,8 @@ Bundle entities of **different integrations** into one **virtual device**.
 
 - The source entities are **never modified**. New entities are created and grouped under the
   virtual device. The integration only touches its own entities, devices and settings; the
-  rest of your system stays as it is. The one effect on a source is a command you forward to it
-  with an action you configured.
+  rest of your system stays as it is. The one effect on a source is a command you forward to it:
+  with an action you configured, or through a virtual thermostat that mirrors it.
 - **Transform values** with a template, for example `18 - In Betrieb` becomes `In Betrieb`.
 - Build **several virtual entities from the same source** (a text and a number, say).
 - **Forward commands** to the source integration with ordinary Home Assistant actions.
@@ -94,6 +94,7 @@ restarted (briefly unavailable, same entity ID), all other entities and devices 
 | Number | Number with min, max, step and unit | action with `{{ value }}` |
 | Select | One of your options | action with `{{ option }}` |
 | Button | Nothing | action when pressed (no source needed) |
+| Thermostat | Everything a mirrored thermostat shows | passed on to it unchanged |
 
 Every entity can have its own icon. A virtual entity is *unavailable* while its source is
 unavailable, and *unknown* while the source is unknown, has no such attribute or the template
@@ -109,6 +110,17 @@ everything else as off. Use a template for other conventions.
 
 If a sensor has a unit, device class or state class, its value must be numeric (Home Assistant
 requires it). Non-numeric values show as *unknown* and are logged. Leave those fields empty for text.
+
+## Thermostats
+
+A virtual thermostat mirrors an existing `climate` entity: modes, target temperature, presets,
+fan and swing modes and so on, with the same features. Commands go to that thermostat unchanged,
+so there is nothing else to configure and no templates or actions.
+
+Optionally choose a **temperature sensor**: its value is shown as the current temperature instead
+of the one the thermostat measures (it shows nothing while the sensor is unavailable). This only
+changes what you see; the thermostat keeps regulating with its own measurement. The attribute
+`temperature_sensor` names the sensor.
 
 ## Transforming values
 
@@ -194,7 +206,8 @@ Every virtual entity shows where it comes from in its attributes:
 |---|---|
 | `source_entity` | The entity it follows |
 | `source_attribute` | The attribute it reads instead of the state (only if set) |
-| `forwards_commands` | `true` if at least one action is configured, so commands are forwarded |
+| `forwards_commands` | `true` if commands are forwarded (an action is configured, or a thermostat) |
+| `temperature_sensor` | The sensor a thermostat takes its current temperature from (only if set) |
 
 An entity with a source uses the source's icon unless you set an icon of its own. (Home Assistant
 only puts an icon into a state if it was customized; default icons of a type or device class are
@@ -227,8 +240,8 @@ so downgrade only together with a backup.
 
 ## Limitations (see ROADMAP.md)
 
-- Six entity types only (sensor, binary sensor, switch, number, select, button). Lights, climate
-  and others cannot be rebuilt yet.
+- Seven entity types only (sensor, binary sensor, switch, number, select, button, thermostat).
+  Lights and others cannot be rebuilt yet. A thermostat can only mirror another thermostat.
 - Commands reach the source only through the actions you configure (or the suggested ones). A
   switch, number or select never assumes a new state; it follows the source.
 - The forms have no *Back* button (Home Assistant's dialogs have none). A form of an entity has to

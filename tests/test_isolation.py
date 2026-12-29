@@ -3,12 +3,13 @@
 from typing import Any
 
 from homeassistant.components.repairs import repairs_flow_manager
+from homeassistant.const import EVENT_CALL_SERVICE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
 
 from custom_components.virtual_device.const import (
     CONF_COPY_ATTRIBUTES,
@@ -20,6 +21,7 @@ from custom_components.virtual_device.const import (
     CONF_NAME,
     CONF_PLATFORM,
     CONF_SOURCE_ENTITY,
+    CONF_TEMPERATURE_SENSOR,
     CONF_VALUE_TEMPLATE,
     COPY_ALL,
     DOMAIN,
@@ -219,4 +221,30 @@ async def test_copying_a_device_leaves_everything_else_alone(
     await hass.async_block_till_done()
 
     assert hass.states.get("sensor.copy_outside").state == "5"
+    assert outside_view(hass) == before
+
+
+async def test_a_thermostat_only_affects_its_source_by_forwarded_commands(
+    hass: HomeAssistant, setup_device: SetupDevice
+) -> None:
+    for platform in PLATFORMS:
+        assert await async_setup_component(hass, platform, {})
+    add_foreign_source(hass)
+    hass.states.async_set(
+        "climate.room", "heat", {"hvac_modes": ["heat"], "supported_features": 1, "temperature": 20}
+    )
+    before = outside_view(hass)
+    calls = async_capture_events(hass, EVENT_CALL_SERVICE)
+
+    thermostat = {CONF_ID: "t", CONF_PLATFORM: "climate", CONF_NAME: "Radiator"}
+    await setup_device(
+        [thermostat | {CONF_SOURCE_ENTITY: "climate.room", CONF_TEMPERATURE_SENSOR: SOURCE}]
+    )
+    hass.states.async_set(
+        "climate.room", "heat", {"hvac_modes": ["heat"], "supported_features": 1, "temperature": 22}
+    )
+    await hass.async_block_till_done()
+
+    assert hass.states.get("climate.heat_pump_radiator").attributes["temperature"] == 22
+    assert calls == []
     assert outside_view(hass) == before

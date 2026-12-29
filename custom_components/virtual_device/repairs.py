@@ -7,11 +7,19 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
-from homeassistant.helpers.selector import EntitySelector
+from homeassistant.helpers.selector import EntitySelector, EntitySelectorConfig
 
-from .const import CONF_ENTITIES, CONF_ID, CONF_NAME, CONF_SOURCE_ENTITY, DOMAIN
+from .const import (
+    CONF_ENTITIES,
+    CONF_ID,
+    CONF_NAME,
+    CONF_PLATFORM,
+    CONF_SOURCE_ENTITY,
+    DOMAIN,
+)
 from .missing_sources import replace_source
 from .source_exists import source_exists
 from .source_issues import ATTR_CONFIG_ID, ATTR_SOURCE, ATTR_SUBENTRY_ID
@@ -44,6 +52,13 @@ class SourceMissingFlow(RepairsFlow):
                     return entry, subentry, config
         return None
 
+    def _selector(self, config: dict[str, Any]) -> EntitySelector:
+        """A thermostat can only be replaced by a thermostat, its sensor only by a sensor."""
+        if config[CONF_PLATFORM] != Platform.CLIMATE:
+            return EntitySelector()
+        domain = Platform.CLIMATE if config[CONF_SOURCE_ENTITY] == self._source else "sensor"
+        return EntitySelector(EntitySelectorConfig(domain=domain))
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         """The repairs integration passes its own data to this step: go to the form."""
         return await self.async_step_source()
@@ -69,7 +84,7 @@ class SourceMissingFlow(RepairsFlow):
             errors[CONF_SOURCE_ENTITY] = "source_not_found"
         return self.async_show_form(
             step_id="source",
-            data_schema=vol.Schema({vol.Required(CONF_SOURCE_ENTITY): EntitySelector()}),
+            data_schema=vol.Schema({vol.Required(CONF_SOURCE_ENTITY): self._selector(config)}),
             description_placeholders={
                 "device": subentry.title,
                 "entity": config[CONF_NAME],

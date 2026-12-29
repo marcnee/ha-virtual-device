@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from .const import CONF_EXTRA_SOURCES, CONF_ID, CONF_SOURCE_ENTITY
+from .const import CONF_EXTRA_SOURCES, CONF_ID, CONF_SOURCE_ENTITY, CONF_TEMPERATURE_SENSOR
 
 type EntityKey = tuple[str, str]  # (subentry ID of the device, ID of the entity definition)
 type MissingSource = tuple[EntityKey, str]  # (entity, ID of the source entity that is missing)
@@ -15,7 +15,8 @@ def all_sources(config: Mapping[str, Any]) -> list[str]:
     """The source of an entity followed by its extra sources; empty without a source."""
     if not (source := config.get(CONF_SOURCE_ENTITY)):
         return []
-    return [source, *config.get(CONF_EXTRA_SOURCES, [])]
+    sensor = config.get(CONF_TEMPERATURE_SENSOR)
+    return [source, *config.get(CONF_EXTRA_SOURCES, []), *([sensor] if sensor else [])]
 
 
 def missing_sources(
@@ -35,6 +36,8 @@ def _replaced(config: dict[str, Any], old: str, new: str) -> dict[str, Any]:
     replaced = dict(config)
     if config.get(CONF_SOURCE_ENTITY) == old:
         replaced[CONF_SOURCE_ENTITY] = new
+    if config.get(CONF_TEMPERATURE_SENSOR) == old:
+        replaced[CONF_TEMPERATURE_SENSOR] = new
     if CONF_EXTRA_SOURCES in config:
         extras = [new if source == old else source for source in config[CONF_EXTRA_SOURCES]]
         replaced[CONF_EXTRA_SOURCES] = list(dict.fromkeys(extras))

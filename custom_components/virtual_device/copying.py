@@ -16,6 +16,7 @@ from .const import (
     CONF_AWAITED_SOURCE,
     CONF_EXTRA_SOURCES,
     CONF_SOURCE_ENTITY,
+    CONF_TEMPERATURE_SENSOR,
     CONF_VALUE_TEMPLATE,
 )
 
@@ -73,6 +74,8 @@ def source_fields(
     for config in entities:
         if own := _own_source(config):
             sources.append(own)
+        if sensor := config.get(CONF_TEMPERATURE_SENSOR):
+            sources.append(sensor)
         read += config.get(CONF_EXTRA_SOURCES, [])
         read += _named([config.get(CONF_VALUE_TEMPLATE)], exists)
         read += _named(config.get(CONF_ATTRIBUTE_TEMPLATES), exists)
@@ -107,7 +110,12 @@ def _copy(
         if key in config
         and any(e in unassigned and e != own for e in _named(config[key], unassigned.__contains__))
     ]
+    # Without a sensor of its own a thermostat shows what it measures itself.
+    if (sensor := config.get(CONF_TEMPERATURE_SENSOR)) and sensor not in mapping:
+        dropped.append(CONF_TEMPERATURE_SENSOR)
     copy = _replaced({k: v for k, v in config.items() if k not in dropped}, mapping)
+    if sensor in mapping:
+        copy[CONF_TEMPERATURE_SENSOR] = mapping[sensor]
     if own:
         copy.pop(CONF_SOURCE_ENTITY, None)
         copy.pop(CONF_AWAITED_SOURCE, None)

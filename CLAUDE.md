@@ -11,8 +11,8 @@ it creates new ones grouped under the virtual device.
   implementation, then refactor. One small commit per green step.
 - **Stay within the integration.** Never change existing entities, devices, registry entries,
   settings or services of the system; only the integration's own config entry, devices and
-  entities. Sources are only read. The one effect on a source is a command the user forwards with
-  an action they configured. `tests/test_isolation.py` guards this; keep it green and extend it
+  entities. Sources are only read. The one effect on a source is a command the user forwards: with
+  an action they configured, or to a thermostat that a virtual thermostat mirrors. `tests/test_isolation.py` guards this; keep it green and extend it
   for new features.
 - Everything (code, comments, README, UI strings) is English for now.
 - All configuration happens through config/options flows. No YAML configuration, no extra web UI.
@@ -33,7 +33,7 @@ and CI. When bumping, update `requirements_test.txt`, `hacs.json`, `compose.yaml
   `VERSION`/`MINOR_VERSION` and a test (see DEVELOPMENT.md).
 - Released versions are frozen in `tests/released/*.json`; never edit those files and keep
   `tests/test_released_layouts.py` green. Unique IDs, entity IDs, stored keys, the attributes
-  `source_entity`/`source_attribute`/`forwards_commands` and the command event are public: a
+  `source_entity`/`source_attribute`/`forwards_commands`/`temperature_sensor` and the command event are public: a
   change needs a migration and a `### Breaking` entry in the CHANGELOG (see DEVELOPMENT.md).
 
 ## Commands

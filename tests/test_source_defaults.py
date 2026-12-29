@@ -46,7 +46,8 @@ def test_name_falls_back_to_the_entity_id() -> None:
         ("select.x", "select"),
         ("input_select.x", "select"),
         ("binary_sensor.x", "binary_sensor"),
-        ("climate.x", "sensor"),
+        ("climate.x", "climate"),
+        ("light.x", "sensor"),
     ],
 )
 def test_platform_follows_the_source_domain(entity_id: str, platform: str) -> None:

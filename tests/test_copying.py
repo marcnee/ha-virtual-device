@@ -151,3 +151,23 @@ def test_the_new_source_of_a_waiting_entity_replaces_the_awaited_one() -> None:
         value_template="{{ state_attr('climate.bath', 'x') }}",
         action_set=set_action("climate.bath"),
     )
+
+
+def test_the_temperature_sensor_of_a_thermostat_is_replaced_or_dropped() -> None:
+    """Without a sensor of its own the copy shows the temperature its thermostat measures."""
+    entity = {
+        "id": "a",
+        "platform": "climate",
+        "source_entity": "climate.kitchen",
+        "temperature_sensor": "sensor.kitchen_temp",
+    }
+
+    assert source_fields([entity], exists) == {
+        "climate.kitchen": None,
+        "sensor.kitchen_temp": None,
+    }
+    [copy] = copy_entities([entity], {"climate.kitchen": "climate.bath"}, exists)
+    assert copy == {"id": "a", "platform": "climate", "source_entity": "climate.bath"}
+    [copy] = copy_entities([entity], {"sensor.kitchen_temp": "sensor.bath_temp"}, exists)
+    assert copy["temperature_sensor"] == "sensor.bath_temp"
+    assert copy["awaited_source"] == "climate.kitchen"

@@ -32,6 +32,7 @@ _PLATFORM_BY_DOMAIN = {
     "select": Platform.SELECT,
     "input_select": Platform.SELECT,
     "binary_sensor": Platform.BINARY_SENSOR,
+    "climate": Platform.CLIMATE,
 }
 
 # Attribute of the source -> key of the virtual entity, with an optional allow-list.

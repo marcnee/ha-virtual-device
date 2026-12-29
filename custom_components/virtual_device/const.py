@@ -14,6 +14,7 @@ PLATFORMS = [
     Platform.NUMBER,
     Platform.SELECT,
     Platform.BUTTON,
+    Platform.CLIMATE,
 ]
 # Types that can get their value from a template alone, without a source.
 TEMPLATE_PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
@@ -42,6 +43,8 @@ CONF_AWAITED_SOURCE = "awaited_source"
 # More entities the templates read; the virtual entity updates when any of them changes
 CONF_EXTRA_SOURCES = "extra_sources"
 CONF_VALUE_TEMPLATE = "value_template"
+# Thermostat: show the temperature of this sensor instead of the one the source measures
+CONF_TEMPERATURE_SENSOR = "temperature_sensor"
 CONF_UNIT = "unit_of_measurement"
 CONF_MIN = "min_value"
 CONF_MAX = "max_value"
@@ -80,6 +83,7 @@ COPY_MODES = (COPY_NONE, COPY_ALL, COPY_SELECTED)
 ATTR_SOURCE_ENTITY = "source_entity"
 ATTR_SOURCE_ATTRIBUTE = "source_attribute"
 ATTR_FORWARDS_COMMANDS = "forwards_commands"
+ATTR_TEMPERATURE_SENSOR = "temperature_sensor"
 ATTR_COMMAND = "command"
 
 # Fired when a virtual entity forwards a command; the logbook shows it as the cause of the change.

@@ -50,6 +50,7 @@ from .const import (
     CONF_SOURCE_ENTITY,
     CONF_STATE_CLASS,
     CONF_STEP,
+    CONF_TEMPERATURE_SENSOR,
     CONF_TEST_TEMPLATE,
     CONF_UNIT,
     CONF_VALUE_TEMPLATE,
@@ -117,6 +118,16 @@ def details_schema(platform: str, draft: dict[str, Any]) -> vol.Schema:
             } | action_field(draft, CONF_ACTION_SELECT)
         case Platform.BUTTON:
             fields = action_field(draft, CONF_ACTION_PRESS)
+        case Platform.CLIMATE:
+            fields = {
+                vol.Required(
+                    CONF_SOURCE_ENTITY, description=suggest(draft, CONF_SOURCE_ENTITY)
+                ): EntitySelector(EntitySelectorConfig(domain=Platform.CLIMATE)),
+                vol.Optional(
+                    CONF_TEMPERATURE_SENSOR,
+                    description=suggest(draft, CONF_TEMPERATURE_SENSOR),
+                ): EntitySelector(EntitySelectorConfig(domain=Platform.SENSOR)),
+            }
         case _:
             raise ValueError(f"Unknown platform {platform}")
     return vol.Schema(fields)

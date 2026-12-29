@@ -11,6 +11,7 @@ from .const import (
     CONF_NAME,
     CONF_PLATFORM,
     CONF_SOURCE_ENTITY,
+    CONF_TEMPERATURE_SENSOR,
 )
 
 
@@ -26,6 +27,8 @@ def _line(config: Mapping[str, Any]) -> str:
         line += f" from `{source}`"
         if extra := len(config.get(CONF_EXTRA_SOURCES, [])):
             line += f" and {extra} more"
+        if sensor := config.get(CONF_TEMPERATURE_SENSOR):
+            line += f", temperature from `{sensor}`"
     elif CONF_AWAITED_SOURCE in config:
         line += f", no source yet (original: `{config[CONF_AWAITED_SOURCE]}`)"
     return line

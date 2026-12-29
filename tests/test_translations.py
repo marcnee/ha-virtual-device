@@ -39,6 +39,8 @@ OPTION_FIELDS = {
         "action_set",
         "action_select",
         "action_press",
+        "source_entity",
+        "temperature_sensor",
     ],
     "select_attributes": ["attribute_names"],
     "device_settings": ["device_name", "manufacturer", "model"],

@@ -32,6 +32,7 @@ Done
 - [x] The menu of a device lists its entities with type and source
 - [x] Demo configuration and VS Code debugging for development
 - [x] Copy a virtual device and choose its new sources in one form
+- [x] Thermostat that mirrors a `climate` source, with an optional temperature sensor
 
 Next
 - [ ] More entity types, so that e.g. a light or climate can be rebuilt. Each type needs its own
@@ -40,7 +41,7 @@ Next
   - lock (lock / unlock), valve and cover (open / close / stop, optional position)
   - fan (on/off, speed, preset)
   - light (on/off, brightness, colour temperature, colour)
-  - climate (mode, target temperature, presets), the largest one
+  - climate assembled from parts (today it can only mirror a thermostat)
   - later: water heater, humidifier, siren, vacuum, media player, date/time/text inputs
   Open question before starting, two ways to build such a type (example: a virtual light):
   - *Mirror*: pick a `light` as source. The virtual light copies its state, brightness, colours

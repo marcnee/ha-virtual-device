@@ -40,6 +40,7 @@ from .const import (
     CONF_PLATFORM,
     CONF_SOURCE_ATTRIBUTE,
     CONF_SOURCE_ENTITY,
+    CONF_TEMPERATURE_SENSOR,
     CONF_TEST_TEMPLATE,
     CONF_VALUE_TEMPLATE,
     COPY_SELECTED,
@@ -77,6 +78,16 @@ _SOURCE_KEYS = (
 # Optional text properties of the device, besides its name.
 _DEVICE_KEYS = (CONF_MANUFACTURER, CONF_MODEL)
 _SHARED_KEYS = {CONF_ID, CONF_ICON, CONF_AWAITED_SOURCE, *_SOURCE_KEYS}
+# All a thermostat has: it mirrors its source, without templates.
+_CLIMATE_KEYS = {
+    CONF_ID,
+    CONF_PLATFORM,
+    CONF_NAME,
+    CONF_ICON,
+    CONF_AWAITED_SOURCE,
+    CONF_SOURCE_ENTITY,
+    CONF_TEMPERATURE_SENSOR,
+}
 
 
 def _is_template_only(config: dict[str, Any]) -> bool:
@@ -327,6 +338,9 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
             for key in (*_SOURCE_KEYS, CONF_AWAITED_SOURCE):
                 self._draft.pop(key, None)
             return await self.async_step_entity_details()
+        if platform == Platform.CLIMATE:
+            self._draft = {k: v for k, v in self._draft.items() if k in _CLIMATE_KEYS}
+            return await self.async_step_entity_details()
         if self._source_first:
             return await self.async_step_entity_details()
         return await self.async_step_entity_source()
@@ -472,6 +486,7 @@ class VirtualDeviceSubentryFlow(ConfigSubentryFlow):
             errors = validate_details(platform, user_input)
             if not errors:
                 self._merge(schema, user_input)
+                self._draft = adopt_source(self._draft)
                 self._commit_draft()
                 return await self.async_step_init()
             self._draft |= user_input
