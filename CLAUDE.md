@@ -21,9 +21,10 @@ it creates new ones grouped under the virtual device.
 
 ## Target versions
 
-Home Assistant **2026.10.4**, Python **3.14**. Versions are pinned in `requirements_test.txt`
-and CI. When bumping, update `requirements_test.txt`, `hacs.json`, `compose.yaml`, `Dockerfile.test`, `Dockerfile.dev`,
-`.github/workflows/ci.yaml` and DEVELOPMENT.md together.
+Home Assistant **2026.12.4**, Python **3.14**; the oldest supported version is **2026.10**, which
+CI covers with the smoke tests (`tests/test_smoke.py`). When bumping the current version, update
+`requirements_ha.txt`, `compose.yaml`, `Dockerfile.dev` and DEVELOPMENT.md together. Raising the
+minimum (`requirements_test.txt`, `hacs.json`, README) is a breaking change.
 
 ## Releases and stored data
 
@@ -43,6 +44,7 @@ scripts/check.sh
 docker compose run --rm test
 docker compose run --rm lint
 docker compose run --rm test-latest
+docker compose run --rm test-minimum
 docker compose run --rm hassfest
 python -m pytest
 ruff check . && ruff format --check .

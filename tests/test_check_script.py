@@ -45,6 +45,7 @@ def test_everything_runs_in_order(run_check) -> None:
     assert calls == [
         "compose run --rm lint",
         "compose run --rm test",
+        "compose run --rm test-minimum",
         "compose run --rm hassfest",
         "compose run --rm test-latest",
         "compose run --rm test-beta",
@@ -55,7 +56,7 @@ def test_a_failing_check_does_not_stop_the_others_but_fails_the_run(run_check) -
     result, calls = run_check(fail="compose run --rm test")
 
     assert result.returncode == 1
-    assert len(calls) == 5
+    assert len(calls) == 6
     assert "test            FAILED" in result.stdout
     assert "lint            ok" in result.stdout
 

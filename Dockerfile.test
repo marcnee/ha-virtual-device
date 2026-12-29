@@ -1,6 +1,7 @@
 # Test image: same Python and Home Assistant version as CI.
 FROM python:3.14-slim
 WORKDIR /app
-COPY requirements_test.txt .
+COPY requirements_test.txt requirements_ha.txt ./
 RUN pip install --no-cache-dir -r requirements_test.txt
+RUN pip install -r requirements_ha.txt
 ENTRYPOINT ["python", "-m", "pytest"]

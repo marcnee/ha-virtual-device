@@ -1,7 +1,15 @@
 # Development
 
-Supported Home Assistant version: **2026.10.4** (Python 3.14). Tests and CI use exactly this
-version (`requirements_test.txt`).
+Home Assistant versions (Python 3.14):
+
+| Version | Where it is set | What is tested |
+|---|---|---|
+| **2026.12.4**, the one we develop with | `requirements_ha.txt` | all tests (CI job `test`) |
+| **2026.10.4**, the oldest supported | `requirements_test.txt`, minimum in `hacs.json` | the smoke tests (CI job `minimum`, `tests/test_smoke.py`) |
+
+The test package `pytest-homeassistant-custom-component` is released for 2026.10.4, so the newer
+version is installed over it; `tests/ha_compat.py` bridges what changed in between. Drop it once
+the package catches up.
 
 ## Tests (TDD)
 
@@ -17,7 +25,8 @@ runs ruff check and the format check. The commands in this document contain no t
 so they can be pasted as they are, also in zsh (which does not treat `#` as a comment in an
 interactive shell and would pass it to the command).
 
-To run all checks at once (lint, tests, hassfest, newest Home Assistant and beta):
+To run all checks at once (lint, tests, oldest supported Home Assistant, hassfest, newest Home Assistant and
+beta):
 
 ```sh
 scripts/check.sh
@@ -32,6 +41,7 @@ Without Docker (Python 3.14 required):
 ```sh
 python3.14 -m venv .venv && . .venv/bin/activate
 pip install -r requirements_test.txt
+pip install -r requirements_ha.txt
 python -m pytest && ruff check . && ruff format --check .
 ```
 
@@ -254,7 +264,7 @@ that are newer than the code (downgrade). The migration changes nothing if one s
 
 ## Newer Home Assistant versions
 
-CI uses the pinned version. `ha-compat.yaml` also runs the tests against the newest Home Assistant
+CI uses the versions above. `ha-compat.yaml` also runs the tests against the newest Home Assistant
 release (twice a week and on demand) and informationally against the newest beta. When it fails,
 fix the incompatibility test-first, and bump the pinned version once the new release is supported
 (the places are listed in `CLAUDE.md`). Dependabot only updates the GitHub actions.
@@ -267,7 +277,7 @@ docker compose build --no-cache test-beta && docker compose run --rm test-beta
 ```
 
 `test-latest` uses the newest release, `test-beta` the newest beta. If there is no newer beta,
-both test the same version as the pinned one; the run shows which version it tested.
+both test the newest release; the run shows which version it tested.
 
 `--no-cache` matters: Docker would otherwise reuse the installed version of the last build. The
 run prints the Home Assistant version it tested. Without Docker, use a separate environment so
@@ -275,11 +285,11 @@ that the pinned one stays untouched:
 
 ```sh
 python3.14 -m venv /tmp/compat && . /tmp/compat/bin/activate
-pip install pytest-homeassistant-custom-component
+scripts/install_newest_ha.sh
 python -m pytest
 ```
 
-Add `--pre` to the `pip install` for the beta.
+Run `scripts/install_newest_ha.sh --pre` for the beta.
 
 ## Hassfest
 

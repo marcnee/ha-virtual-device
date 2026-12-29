@@ -1,5 +1,6 @@
-# Pinned to the Home Assistant release we support (see DEVELOPMENT.md).
-# pytest-homeassistant-custom-component pins homeassistant itself (2026.10.4).
+# Test tools and the oldest supported Home Assistant (see DEVELOPMENT.md and requirements_ha.txt).
+# pytest-homeassistant-custom-component pins homeassistant itself and so
+# brings Home Assistant 2026.10.4.
 pytest-homeassistant-custom-component==0.13.375
 ruff==0.17.3
 # Debugging the tests in Docker (see DEVELOPMENT.md).

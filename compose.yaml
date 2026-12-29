@@ -16,6 +16,14 @@ services:
     volumes:
       - .:/app
 
+  # The main paths on the oldest supported Home Assistant (see Dockerfile.minimum).
+  test-minimum:
+    build:
+      context: .
+      dockerfile: Dockerfile.minimum
+    volumes:
+      - .:/app
+
   # Tests that wait for the VS Code debugger ("Attach: tests in Docker", port 5678):
   # docker compose run --rm --service-ports test-debug [pytest options]
   test-debug:
@@ -76,7 +84,7 @@ services:
   # docker compose --profile dev up homeassistant   ->  http://localhost:8123
   homeassistant:
     <<: *dev-instance
-    image: ghcr.io/home-assistant/home-assistant:2026.10.4
+    image: ghcr.io/home-assistant/home-assistant:2026.12.4
     ports:
       - "8123:8123"
 

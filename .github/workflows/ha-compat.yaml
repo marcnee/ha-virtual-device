@@ -17,8 +17,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      # No pin: this package depends on exactly the matching Home Assistant release.
-      - run: pip install pytest-homeassistant-custom-component
+      - run: scripts/install_newest_ha.sh
       - run: pip list | grep -i -E "^(homeassistant|pytest-homeassistant-custom-component) "
       - run: python -m pytest
 
@@ -31,6 +30,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - run: pip install --pre pytest-homeassistant-custom-component
+      - run: scripts/install_newest_ha.sh --pre
       - run: pip list | grep -i -E "^(homeassistant|pytest-homeassistant-custom-component) "
       - run: python -m pytest

@@ -1,9 +1,9 @@
 #!/bin/sh
-# Runs every check (lint, test, hassfest, test-latest, test-beta) and prints a summary.
+# Runs every check (lint, test, test-minimum, hassfest, test-latest, test-beta) and prints a summary.
 # Usage: scripts/check.sh [check ...]   (no argument = all checks)
 # A failing check does not stop the others. The beta is informational: it never fails the run.
 
-ALL="lint test hassfest test-latest test-beta"
+ALL="lint test test-minimum hassfest test-latest test-beta"
 INFORMATIONAL="test-beta"
 
 checks="${*:-$ALL}"

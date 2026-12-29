@@ -4,7 +4,8 @@
 FROM python:3.14-slim
 ARG PRE=""
 WORKDIR /app
-# No pin: this package depends on exactly the matching Home Assistant release.
-RUN pip install --no-cache-dir $PRE pytest-homeassistant-custom-component
+COPY requirements_test.txt .
+COPY scripts/install_newest_ha.sh scripts/
+RUN scripts/install_newest_ha.sh $PRE
 # Show which versions are tested, then run pytest with the arguments given to the container.
 ENTRYPOINT ["sh", "-c", "pip list 2>/dev/null | grep -i -E '^(homeassistant|pytest-homeassistant-custom-component) '; exec python -m pytest \"$@\"", "sh"]

@@ -1,0 +1,5 @@
+# The Home Assistant release we develop and test with. Install it after requirements_test.txt:
+# the test package brings an older one (the oldest supported) and pip warns about replacing it.
+homeassistant==2026.12.4
+# The version Home Assistant 2026.12.4 requires.
+habluetooth==7.2.1

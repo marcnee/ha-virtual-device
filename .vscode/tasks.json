@@ -28,6 +28,12 @@
             "problemMatcher": []
         },
         {
+            "label": "Check: oldest supported Home Assistant",
+            "type": "shell",
+            "command": "scripts/check.sh test-minimum",
+            "problemMatcher": []
+        },
+        {
             "label": "Check: hassfest",
             "type": "shell",
             "command": "scripts/check.sh hassfest",

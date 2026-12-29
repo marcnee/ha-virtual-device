@@ -15,6 +15,21 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install -r requirements_test.txt
+      # Replaces the older Home Assistant of the test package; pip's warning about it is expected.
+      - run: pip install -r requirements_ha.txt
+      - run: pip list | grep -i -E "^homeassistant "
       - run: ruff check .
       - run: ruff format --check .
       - run: python -m pytest
+
+  # The oldest supported version (hacs.json), only the main paths.
+  minimum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements_test.txt
+      - run: pip list | grep -i -E "^homeassistant "
+      - run: python -m pytest -m smoke

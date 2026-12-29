@@ -6,6 +6,9 @@ Changes that need action from users go under `### Breaking` at the top of their 
 
 ## [Unreleased]
 
+### Changed
+- Developed and tested with Home Assistant 2026.12.4; 2026.10 is still supported.
+
 ### Added
 - **Thermostats**: a virtual device can have a thermostat that mirrors an existing one and passes
   commands on to it, optionally showing the temperature of a separate sensor. New: the attribute
